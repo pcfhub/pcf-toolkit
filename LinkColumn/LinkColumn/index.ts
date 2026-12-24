@@ -178,8 +178,12 @@ export class LinkColumn implements ComponentFramework.StandardControl<IInputs, I
          * records the number, because the page slice and the pager label both
          * need to know how big a page is — reading it is not the same as asking
          * for it. See the manifest for why the default was removed.
+         *
+         * **`0` is unset too.** A canvas app hands an untouched whole number
+         * over as `0`, never `null`, and the clamp below made that a page of
+         * one row. Nobody means a page of none.
          */
-        if (raw === null || raw === undefined) {
+        if (raw === null || raw === undefined || raw <= 0) {
             // `0` is "the host did not say", not "one row per page". A fallback
             // of `1` is a page size the platform never has, and the slice would
             // cut the view down to it — twenty rows arriving and one drawn.

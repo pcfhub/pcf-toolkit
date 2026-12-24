@@ -351,6 +351,22 @@ check(
     view.calls().join(' '),
 );
 
+/*
+ * **A canvas app hands an unset whole number over as `0`, never `null`** — the
+ * formula Studio writes for it, and `Blank()` arrives the same way. The clamp
+ * to one row then drew a table one row long.
+ */
+for (const unset of [0, -1]) {
+    const zeroPage = bind({ host: 'canvas', inputs: { pageSize: unset } });
+
+    check(
+        `a page size of ${unset} is unset, as a canvas app hands it over: nothing asked for, the host's page drawn`,
+        zeroPage.calls().filter((call) => call.startsWith('setPageSize')).length === 0
+            && rowsOn(zeroPage) === rowsOn(view) && rowsOn(view) > 1,
+        `${rowsOn(zeroPage)} rows against ${rowsOn(view)}, calls: ${zeroPage.calls().join(' ')}`,
+    );
+}
+
 const overriding = bind({ inputs: { pageSize: 3 } });
 
 check(
